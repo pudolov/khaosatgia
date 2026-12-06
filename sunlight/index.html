@@ -112,7 +112,7 @@ function render(){
       var v=st.prices[p.id];
       var nm=p.pack+' '+p.size+'g';
       h+='<div class="prod sl"><img class="pimg" alt="" src="data:image/webp;base64,'+IMG[p.img]+'"><div class="pbody"><div class="n">'+esc(nm)+'</div><div class="pair">'+
-         [['n','Giá retailer nhập'],['b','Giá retailer bán ra']].map(function(k){
+         [['n','Giá cửa hàng lẻ nhập'],['b','Giá cửa hàng lẻ bán ra']].map(function(k){
            return '<label><small>'+k[1]+'</small><input inputmode="numeric" data-id="'+p.id+'" data-k="'+k[0]+'" value="'+esc(fmt(v[k[0]]))+'" placeholder="—" aria-label="'+esc(p.g+' '+nm)+' '+k[1]+'"></label>';
          }).join('')+
          '</div><div class="warn" id="w_'+p.id+'"></div></div></div>';
