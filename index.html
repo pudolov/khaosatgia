@@ -20,9 +20,11 @@ h1{font-size:19px;margin:1px 0 2px;font-weight:600}
 main{padding:16px;flex:1}
 .q{margin-bottom:16px}
 .q label.t{display:block;font-weight:600;margin-bottom:6px}
-input[type=text],input[inputmode]{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink)}
+input[type=text],input[inputmode],select{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink)}
 input:focus{outline:2px solid var(--g);outline-offset:0;border-color:var(--g)}
 .regions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.regions.three{grid-template-columns:1fr 1fr 1fr}
+select{min-height:46px}
 .regions button{font-size:15px;padding:11px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink);text-align:left;min-height:44px}
 .regions button::before{content:"○ ";color:var(--mut)}
 .regions button[aria-pressed=true]{border:2px solid var(--g);color:var(--g);font-weight:600}
@@ -67,12 +69,14 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:12px 16px 18p
 </div>
 <script>
 (function(){
-var CFG = {"regions": ["HCM", "Hanoi", "SE", "MKD", "North 1", "North 2"], "products": [{"id": "ng35", "name": "Nước giặt 35ml", "group": "Nước giặt"}, {"id": "ng18", "name": "Nước giặt 1.8L", "group": "Nước giặt"}, {"id": "ng3", "name": "Nước giặt 3L", "group": "Nước giặt"}, {"id": "nx20", "name": "Nước xả 20ml", "group": "Nước xả"}, {"id": "nx11", "name": "Nước xả 1.1L", "group": "Nước xả"}, {"id": "nx2", "name": "Nước xả 2L", "group": "Nước xả"}, {"id": "nx3", "name": "Nước xả 3L", "group": "Nước xả"}, {"id": "bc250", "name": "Bleach Color 250", "group": "Tẩy"}, {"id": "bc500", "name": "Bleach Color 500", "group": "Tẩy"}, {"id": "bfs", "name": "Bleach Foam Spray", "group": "Tẩy"}, {"id": "vixol", "name": "Vixol Oxy 700", "group": "Tẩy"}, {"id": "tuitom", "name": "Túi thơm", "group": "Túi thơm"}]};
+var ROLES = ["ASM", "SUP", "Sales rep"];
+var PROV = ["An Giang", "Bà Rịa - Vũng Tàu", "Bạc Liêu", "Bắc Giang", "Bắc Kạn", "Bắc Ninh", "Bến Tre", "Bình Dương", "Bình Định", "Bình Phước", "Bình Thuận", "Cà Mau", "Cao Bằng", "Cần Thơ", "Đà Nẵng", "Đắk Lắk", "Đắk Nông", "Điện Biên", "Đồng Nai", "Đồng Tháp", "Gia Lai", "Hà Giang", "Hà Nam", "Hà Nội", "Hà Tĩnh", "Hải Dương", "Hải Phòng", "Hậu Giang", "Hòa Bình", "Hưng Yên", "Khánh Hòa", "Kiên Giang", "Kon Tum", "Lai Châu", "Lâm Đồng", "Lạng Sơn", "Lào Cai", "Long An", "Nam Định", "Nghệ An", "Ninh Bình", "Ninh Thuận", "Phú Thọ", "Phú Yên", "Quảng Bình", "Quảng Nam", "Quảng Ngãi", "Quảng Ninh", "Quảng Trị", "Sóc Trăng", "Sơn La", "Tây Ninh", "Thái Bình", "Thái Nguyên", "Thanh Hóa", "Thừa Thiên Huế", "Tiền Giang", "TP. Hồ Chí Minh", "Trà Vinh", "Tuyên Quang", "Vĩnh Long", "Vĩnh Phúc", "Yên Bái"];
+var CFG = {"regions": ["HCM", "Hanoi", "North 1", "North 2", "SE", "MKD"], "products": [{"id": "ng35", "name": "Nước giặt 35ml", "group": "Nước giặt"}, {"id": "ng18", "name": "Nước giặt 1.8L", "group": "Nước giặt"}, {"id": "ng3", "name": "Nước giặt 3L", "group": "Nước giặt"}, {"id": "nx20", "name": "Nước xả 20ml", "group": "Nước xả"}, {"id": "nx11", "name": "Nước xả 1.1L", "group": "Nước xả"}, {"id": "nx2", "name": "Nước xả 2L", "group": "Nước xả"}, {"id": "nx3", "name": "Nước xả 3L", "group": "Nước xả"}, {"id": "bc250", "name": "Bleach Color 250", "group": "Tẩy"}, {"id": "bc500", "name": "Bleach Color 500", "group": "Tẩy"}, {"id": "bfs", "name": "Bleach Foam Spray", "group": "Tẩy"}, {"id": "vixol", "name": "Vixol Oxy 700", "group": "Tẩy"}, {"id": "tuitom", "name": "Túi thơm", "group": "Túi thơm"}]};
 var API = "https://script.google.com/macros/s/AKfycbzVeVUY9qNDLVUKrCAPTgIbVjnOdLJG4bcFY3y65C9iaerg1MS2pgducEnk2J0gY8zX/exec";
 var GROUPS = [['Nước giặt','Nước giặt'],['Nước xả','Nước xả'],['Tẩy','Tẩy (Bleach / Vixol)'],['Túi thơm','Túi thơm']];
 var PAGES = 1 + GROUPS.length;
-var st = {page:0, code:'', area:'', region:'', prices:{}, sending:false};
-try{var s=JSON.parse(localStorage.getItem('ipv_price_user')||'{}');st.code=s.code||'';st.area=s.area||'';st.region=s.region||'';}catch(e){}
+var st = {page:0, role:'', code:'', name:'', province:'', region:'', prices:{}, sending:false};
+try{var s=JSON.parse(localStorage.getItem('ipv_price_user2')||'{}');['role','code','name','province','region'].forEach(function(k){st[k]=s[k]||'';});}catch(e){}
 CFG.products.forEach(function(p){st.prices[p.id]={r:'',w1:'',w2:''};});
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -87,9 +91,15 @@ function render(){
   var h='';
   if(st.page===0){
     $('ttl').textContent='Thông tin nhân viên';
-    h+='<div class="q"><label class="t" for="code">1. Mã nhân viên *</label><input type="text" id="code" autocomplete="off" placeholder="8VA01" value="'+esc(st.code)+'"></div>';
-    h+='<div class="q"><label class="t" for="area">2. Khu vực phụ trách *</label><input type="text" id="area" autocomplete="off" placeholder="Quận 8, HCM" value="'+esc(st.area)+'"></div>';
-    h+='<div class="q"><span class="t" style="display:block;font-weight:600;margin-bottom:6px">3. Vùng *</span><div class="regions" id="regs">';
+    var ph={'ASM':'VD: ASM Hanoi','SUP':'VD: 8VB','Sales rep':'VD: 2324'}[st.role]||'VD: 2324 / 8VB / ASM Hanoi';
+    h+='<div class="q"><span class="t" style="display:block;font-weight:600;margin-bottom:6px">1. Chức vụ *</span><div class="regions three" id="roles">';
+    ROLES.forEach(function(r){h+='<button type="button" data-role="'+esc(r)+'" aria-pressed="'+(st.role===r)+'">'+esc(r)+'</button>';});
+    h+='</div></div>';
+    h+='<div class="q"><label class="t" for="code">2. Mã bán hàng *</label><input type="text" id="code" autocomplete="off" placeholder="'+esc(ph)+'" value="'+esc(st.code)+'"></div>';
+    h+='<div class="q"><label class="t" for="name">3. Tên người nhập *</label><input type="text" id="name" autocomplete="name" placeholder="Nguyễn Văn A" value="'+esc(st.name)+'"></div>';
+    h+='<div class="q"><label class="t" for="prov">4. Tỉnh / Thành phố *</label><select id="prov"><option value="">— Chọn tỉnh —</option>'+
+       PROV.map(function(p){return '<option'+(st.province===p?' selected':'')+'>'+esc(p)+'</option>';}).join('')+'</select></div>';
+    h+='<div class="q"><span class="t" style="display:block;font-weight:600;margin-bottom:6px">5. Vùng *</span><div class="regions" id="regs">';
     CFG.regions.forEach(function(r){h+='<button type="button" data-r="'+esc(r)+'" aria-pressed="'+(st.region===r)+'">'+esc(r)+'</button>';});
     h+='</div></div><div class="err" id="err"></div>';
   } else {
@@ -120,10 +130,14 @@ function warn(id){
 $('main').addEventListener('input',function(e){
   var t=e.target;
   if(t.id==='code'){st.code=t.value;return;}
-  if(t.id==='area'){st.area=t.value;return;}
+  if(t.id==='name'){st.name=t.value;return;}
   if(t.dataset.id){var f=fmt(t.value);t.value=f;st.prices[t.dataset.id][t.dataset.k]=f.replace(/\./g,'');warn(t.dataset.id);}
 });
+$('main').addEventListener('change',function(e){if(e.target.id==='prov'){st.province=e.target.value;$('err').textContent='';}});
 $('main').addEventListener('click',function(e){
+  var rb=e.target.closest('button[data-role]');
+  if(rb){st.role=rb.dataset.role;Array.prototype.forEach.call(document.querySelectorAll('#roles button'),function(x){x.setAttribute('aria-pressed',x===rb);});
+    $('code').placeholder={'ASM':'VD: ASM Hanoi','SUP':'VD: 8VB','Sales rep':'VD: 2324'}[st.role];$('err').textContent='';return;}
   var b=e.target.closest('button[data-r]'); if(!b)return;
   st.region=b.dataset.r;
   Array.prototype.forEach.call(document.querySelectorAll('#regs button'),function(x){x.setAttribute('aria-pressed',x===b);});
@@ -138,9 +152,9 @@ $('back').onclick=function(){if(st.page>0){st.page--;render();}};
 $('next').onclick=function(){
   if(st.sending)return;
   if(st.page===0){
-    var msg=[]; if(!st.code.trim())msg.push('mã nhân viên'); if(!st.area.trim())msg.push('khu vực'); if(!st.region)msg.push('vùng');
+    var msg=[]; if(!st.role)msg.push('chức vụ'); if(!st.code.trim())msg.push('mã bán hàng'); if(!st.name.trim())msg.push('tên'); if(!st.province)msg.push('tỉnh'); if(!st.region)msg.push('vùng');
     if(msg.length){$('err').textContent='Vui lòng nhập '+msg.join(', ')+'.';return;}
-    try{localStorage.setItem('ipv_price_user',JSON.stringify({code:st.code.trim(),area:st.area.trim(),region:st.region}));}catch(e){}
+    try{localStorage.setItem('ipv_price_user2',JSON.stringify({role:st.role,code:st.code.trim(),name:st.name.trim(),province:st.province,region:st.region}));}catch(e){}
   }
   if(st.page<PAGES-1){st.page++;render();return;}
   var any=CFG.products.some(function(p){var v=st.prices[p.id];return v.r!==''||v.w1!==''||v.w2!=='';});
@@ -149,7 +163,7 @@ $('next').onclick=function(){
   var fail=function(m){st.sending=false;$('next').disabled=false;$('next').textContent='Gửi lại';
     $('err').textContent='Chưa gửi được: '+(m||'lỗi mạng')+'. Dữ liệu vẫn còn, bấm "Gửi lại".';};
   var ctl=window.AbortController?new AbortController():null; var to=setTimeout(function(){if(ctl)ctl.abort();},30000);
-  fetch(API,{method:'POST',body:JSON.stringify({code:st.code.trim(),area:st.area.trim(),region:st.region,prices:st.prices}),signal:ctl?ctl.signal:undefined})
+  fetch(API,{method:'POST',body:JSON.stringify({role:st.role,code:st.code.trim(),name:st.name.trim(),province:st.province,region:st.region,prices:st.prices}),signal:ctl?ctl.signal:undefined})
     .then(function(r){return r.json();})
     .then(function(res){clearTimeout(to);if(res&&res.ok){st.sending=false;showDone(res);}else fail(res&&res.error);})
     .catch(function(){clearTimeout(to);fail('lỗi mạng');});
