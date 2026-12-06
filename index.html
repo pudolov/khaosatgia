@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>IP – Khảo sát giá</title>
+<meta name="theme-color" content="#0F6E56">
+<style>
+:root{--g:#0F6E56;--g2:#085041;--bg:#f3f5f4;--card:#fff;--ink:#1b1f1d;--mut:#5f6b66;--line:#cfd8d4;--err:#c0392b;--warn:#a05a00;--in:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1d1d;--card:#262827;--ink:#eef2f0;--mut:#a3ada9;--line:#4a504d;--in:#1f2120;--warn:#f0b35a;--err:#ff8a7a}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;background:var(--card);display:flex;flex-direction:column}
+header{background:var(--g);color:#fff;padding:14px 16px 12px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:2}
+header img{width:46px;height:44px;border-radius:6px;background:#fff;flex:none}
+.brand{font-size:12px;opacity:.85}
+h1{font-size:19px;margin:1px 0 2px;font-weight:600}
+.step{font-size:12px;opacity:.9}
+.bar{height:4px;background:rgba(255,255,255,.25);border-radius:2px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;transition:width .25s}
+main{padding:16px;flex:1}
+.q{margin-bottom:16px}
+.q label.t{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],input[inputmode]{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink)}
+input:focus{outline:2px solid var(--g);outline-offset:0;border-color:var(--g)}
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.regions button{font-size:15px;padding:11px 10px;border:1px solid var(--line);border-radius:8px;background:var(--in);color:var(--ink);text-align:left;min-height:44px}
+.regions button::before{content:"○ ";color:var(--mut)}
+.regions button[aria-pressed=true]{border:2px solid var(--g);color:var(--g);font-weight:600}
+.regions button[aria-pressed=true]::before{content:"● ";color:var(--g)}
+@media (prefers-color-scheme:dark){.done .ok{border-color:#5dcaa5;color:#5dcaa5}#again{border-color:#5dcaa5!important;color:#7fd6b8!important}.regions button[aria-pressed=true]{color:#7fd6b8;border-color:#5dcaa5}.regions button[aria-pressed=true]::before{color:#5dcaa5}}
+.prod{padding:12px 0;border-bottom:1px solid var(--line)}
+.prod:last-child{border-bottom:0}
+.prod .n{font-weight:600;margin-bottom:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair small{display:block;color:var(--mut);font-size:13px;margin-bottom:3px}
+.pair input{text-align:right;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 10px}
+.warn{font-size:13px;color:var(--warn);margin-top:5px;min-height:0}
+.err{font-size:14px;color:var(--err);margin-top:6px}
+footer{display:flex;justify-content:space-between;gap:10px;padding:12px 16px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--card)}
+.btn{font-size:16px;padding:11px 20px;border-radius:8px;min-height:46px;border:1px solid var(--line);background:var(--in);color:var(--ink)}
+.btn.pri{background:var(--g);color:#fff;border-color:var(--g);margin-left:auto;min-width:110px}
+.btn:disabled{opacity:.6}
+.done{text-align:center;padding:40px 10px}
+.done .ok{width:64px;height:64px;border-radius:50%;border:3px solid var(--g);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--g)}
+.done h2{margin:0 0 6px;font-size:20px}
+.done p{color:var(--mut);margin:4px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAA+AEADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDA0u1ivL5IZi4j2uzbMbsKpbjPHau40L4aQataR3dyb2yjkUMitIjuQehI2jFcZoX/ACEl/wCuU3/opq9U8PfELSr6whF5I1pcKgVw6HYSB1DAYx7V7HGGOzXC0YyyyLf8zSu120136uztbzPjOGsLl9ebWOaXZN2T+fl2Oa8QfDmDRLR7yH7bewRjdJtkRXQeuNpyPoa4+6somt/tli0jwAhZEkwXhY9M44Knsw+h56+neKviBpkGmXFvYu11PMjRghCETIxkkjn6CvLLO4uLKYSwqTxtZWTKup6qw7g+lacJYzNMThZTzKNpJ6Nqza8108nZf5zxFhsvoYhQwTumtba2fk+voS29lBHbC7v2kWJ8iGKPAeX1IzwFHr3PA74dv0f/AJ99R/7/AEf/AMTUUrXmqXgzHJLPKQqRohz6BVUdh0AFXL7wl4g0y2Nze6JqNvAOskluwUfU44r6htJ+89X5ngqLa9yN0vIrl9HAJ+z6j/3+j/8AiaZrFlHp2p3FrEztHG2FL43YwDzj61Tb7p+hrU8T/wDIevP98f8AoIqlpNL1/Ql2cG7dV+pFoX/ISX/rlN/6KavoH4FgH4f2+QP+Pib/ANCr5+0L/kJL/wBcpv8A0U1fQXwK/wCSf2//AF8Tf+hV4+e/wfmv1Pd4c/j/ACf/ALaU/wBoEAeCoMAD/To//QHrtvCkSHwvo52L/wAeUHb/AKZrXE/tA/8AIkwf9f0f/oD13PhT/kVtH/68YP8A0WteFV/3Kn6v9D6Oj/v9T/DH9TI8V+KfCvgzULe/1UBdQliMURiiLyCPOT06DJ/H8K3NG1rTvEmmR3+m3CXNrKCAwHfuCD0Psa8Y/aIhkGt6TOUYRG1ZA5Hy7t+cZ9cGul+AOl39j4bvbq6SSO3u5w9ujgjIC4Lj2PA/4DW1XB01go4jm97/AIJjRx9R4+WF5Vy/8DdnGfG3wLbeHL6HWNNiWGzviyyRKMLHLjPHoGGTjsQa4XxP/wAh68/3x/6CK9x/aBuIo/BcEDkebLeJsHfhWJP5fzrw7xP/AMh68/3x/wCgivdymtOpRi57q6/I+bzuhClWmobOz/BkWhf8hJf+uU3/AKKavXPhR8R/DPhnwfDp2qai0FyssjlBBI3BORyoIrybw3FLca/YW0Ii8y5mW3Hm52fvPk5xzj5u1dZF4Dup7EXkGn6dLEuotp0gWWfdGRIE8wjdymSM9xkVpj6dKqvZ1XZabfPuY5ZVrUX7Sgk2r738ux0vxg+IPhzxV4XisdIvzcXC3SSlDC6fKFYE5YAdxXrfhT/kVtH/AOvGD/0WtfP58BXT2F1ew6dp00drqL6dMqSz7l2sFMuN3KZYZ7jNdvpvjLxRpsM1lc33hjTLPTrr+yYJbiKZvPkQAYGGzgDGWPrXkYvCwdGNKg9m9/l2PdwWNqRryrYlaySWm2l+52Hijx1ovh7XbXSNdRUt7qDzkuHTeisGIwwwcfWrF78RvCOnWf2h9e09k25VIZRI59gq5NeV+JbDxB4x1KyfWrTRzNDNcWMzx+ciWflr5hL4bkFfmBHauXl8M+T4Yt/Eb2OnCznmEZXzZ98cZYqsrDd90lSPWlTy2hKMeeTv1ta19dvuHVzbExnPkirdL3ulpv6XGfEnx5L461cTpG8NjbKyW0THnB6s3+0cD6ACsXxP/wAh68/3x/6CK69fAVvNrEel28uk3Ej2Jv2aNbs7YsKV+XOWLBsgAE8etcTrkzz6xePJs3+aynYrKOOOA3zDp0PPrXu4V09IUlZJfmfOY1VfenWd3J/l/wAOP8PPdx6/pj2CRveLdxGBZDhWk3jaD7ZxXaHUfGmhXE9zHbWsZ0ad9RmKNuVxc4JUjPzKQM4HIAz2rgLO7msLuC7tn8ueCRZY3xnaynIPPuK0bfxZrVrBcwRahL5d0ztOrAN5xZdp3EjJ449u1aV6Lm7pJ+v9drmWGxEacbNtPy/rvb7jsft/jLSriadEsIJLCR9cmKvkETjDIefmUgdB09aBceJYm1STUNI0O+RryW/FrdOCROqB5GhUMCwCldw5HFck3jLW2JP2tF/0Y2Y2wRrsiOcquF+XO45IwTmlPjTXWguYGvQy3O/eTEhYblCNtbGVyoAO3GcVz/VZ9o/idP12n/NL8P67HUTf8J5avqtjPHGZPElwkMrlxhnZN+UIOAuzIJ6AAg9KkW98YatpsmjCHSRZyj+xRZkqrRvEN2R/FkbS2SSOenNcp/wm3iEMG/tOTcJHlU7VyjumxivHGV449+9MXxjrqXi3ovj9oE/2reY1OZdmzcRjBO3j9etH1Wp/LG/z3/qwfXKX807eq26/mzp9MvfFCeIrae3stOnu7rTWsYoWkKrNDEfKbHzA7vkPccAkVw+oktqF0W8ncZXJ8l9yZyfunJyPQ5NXj4q1fdaMLlA1m8jwMIUBQuSW5x0JY8dBmsiumjScG20vl8/0OTEV4zikm++vov1v+B//2Q==" alt="IP">
+<div style="flex:1;min-width:0">
+<div class="brand">IPV · Khảo sát giá</div>
+<h1 id="ttl">Thông tin nhân viên</h1>
+<div class="step" id="stp">Trang 1 / 5</div>
+<div class="bar"><i id="bar" style="width:20%"></i></div>
+</div>
+</header>
+<main id="main"></main>
+<footer id="foot">
+<button class="btn" id="back" type="button">Quay lại</button>
+<button class="btn pri" id="next" type="button">Tiếp</button>
+</footer>
+</div>
+<script>
+(function(){
+var CFG = {"regions": ["HCM", "Hanoi", "SE", "MKD", "North 1", "North 2"], "products": [{"id": "ng35", "name": "Nước giặt 35ml", "group": "Nước giặt"}, {"id": "ng18", "name": "Nước giặt 1.8L", "group": "Nước giặt"}, {"id": "ng3", "name": "Nước giặt 3L", "group": "Nước giặt"}, {"id": "nx20", "name": "Nước xả 20ml", "group": "Nước xả"}, {"id": "nx11", "name": "Nước xả 1.1L", "group": "Nước xả"}, {"id": "nx2", "name": "Nước xả 2L", "group": "Nước xả"}, {"id": "nx3", "name": "Nước xả 3L", "group": "Nước xả"}, {"id": "bc250", "name": "Bleach Color 250", "group": "Tẩy"}, {"id": "bc500", "name": "Bleach Color 500", "group": "Tẩy"}, {"id": "bfs", "name": "Bleach Foam Spray", "group": "Tẩy"}, {"id": "vixol", "name": "Vixol Oxy 700", "group": "Tẩy"}, {"id": "tuitom", "name": "Túi thơm", "group": "Túi thơm"}]};
+var API = "https://script.google.com/macros/s/AKfycbzVeVUY9qNDLVUKrCAPTgIbVjnOdLJG4bcFY3y65C9iaerg1MS2pgducEnk2J0gY8zX/exec";
+var GROUPS = [['Nước giặt','Nước giặt'],['Nước xả','Nước xả'],['Tẩy','Tẩy (Bleach / Vixol)'],['Túi thơm','Túi thơm']];
+var PAGES = 1 + GROUPS.length;
+var st = {page:0, code:'', area:'', region:'', prices:{}, sending:false};
+try{var s=JSON.parse(localStorage.getItem('ipv_price_user')||'{}');st.code=s.code||'';st.area=s.area||'';st.region=s.region||'';}catch(e){}
+CFG.products.forEach(function(p){st.prices[p.id]={w:'',r:''};});
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(d){d=String(d).replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d.replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function num(v){var d=String(v).replace(/\D/g,'');return d?Number(d):null;}
+
+function render(){
+  $('back').hidden = st.page===0;
+  $('next').textContent = st.page===PAGES-1 ? 'Gửi' : 'Tiếp';
+  $('stp').textContent = 'Trang '+(st.page+1)+' / '+PAGES+(st.page>0?' · đồng / 1 sản phẩm':'');
+  $('bar').style.width = ((st.page+1)/PAGES*100)+'%';
+  var h='';
+  if(st.page===0){
+    $('ttl').textContent='Thông tin nhân viên';
+    h+='<div class="q"><label class="t" for="code">1. Mã nhân viên *</label><input type="text" id="code" autocomplete="off" placeholder="8VA01" value="'+esc(st.code)+'"></div>';
+    h+='<div class="q"><label class="t" for="area">2. Khu vực phụ trách *</label><input type="text" id="area" autocomplete="off" placeholder="Quận 8, HCM" value="'+esc(st.area)+'"></div>';
+    h+='<div class="q"><span class="t" style="display:block;font-weight:600;margin-bottom:6px">3. Vùng *</span><div class="regions" id="regs">';
+    CFG.regions.forEach(function(r){h+='<button type="button" data-r="'+esc(r)+'" aria-pressed="'+(st.region===r)+'">'+esc(r)+'</button>';});
+    h+='</div></div><div class="err" id="err"></div>';
+  } else {
+    var g=GROUPS[st.page-1];
+    $('ttl').textContent=g[1];
+    h+='<p class="hint">Nhập giá theo đồng / 1 sản phẩm. Để trống nếu cửa hàng không bán.</p>';
+    CFG.products.filter(function(p){return p.group===g[0];}).forEach(function(p){
+      var v=st.prices[p.id];
+      h+='<div class="prod"><div class="n">'+esc(p.name)+'</div><div class="pair">'+
+         '<label><small>Giá bán sỉ</small><input inputmode="numeric" data-id="'+p.id+'" data-k="w" value="'+esc(fmt(v.w))+'" placeholder="—" aria-label="'+esc(p.name)+' giá bán sỉ"></label>'+
+         '<label><small>Giá bán lẻ</small><input inputmode="numeric" data-id="'+p.id+'" data-k="r" value="'+esc(fmt(v.r))+'" placeholder="—" aria-label="'+esc(p.name)+' giá bán lẻ"></label>'+
+         '</div><div class="warn" id="w_'+p.id+'"></div></div>';
+    });
+    h+='<div class="err" id="err"></div>';
+  }
+  $('main').innerHTML=h;
+  if(st.page>0) CFG.products.forEach(function(p){if($('w_'+p.id))warn(p.id);});
+  window.scrollTo(0,0);
+}
+function warn(id){
+  var v=st.prices[id], w=num(v.w), r=num(v.r), m=[];
+  if((w!==null&&w<500)||(r!==null&&r<500)) m.push('Giá có vẻ quá thấp: nhập đủ số đồng, VD 35.000');
+  if(w!==null&&r!==null&&r<w) m.push('Giá bán lẻ thấp hơn giá bán sỉ – kiểm tra lại');
+  var e=$('w_'+id); if(e) e.textContent=m.join(' · ');
+}
+$('main').addEventListener('input',function(e){
+  var t=e.target;
+  if(t.id==='code'){st.code=t.value;return;}
+  if(t.id==='area'){st.area=t.value;return;}
+  if(t.dataset.id){var f=fmt(t.value);t.value=f;st.prices[t.dataset.id][t.dataset.k]=f.replace(/\./g,'');warn(t.dataset.id);}
+});
+$('main').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-r]'); if(!b)return;
+  st.region=b.dataset.r;
+  Array.prototype.forEach.call(document.querySelectorAll('#regs button'),function(x){x.setAttribute('aria-pressed',x===b);});
+  $('err').textContent='';
+});
+$('main').addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return; e.preventDefault();
+  var ins=[].slice.call(document.querySelectorAll('#main input')),i=ins.indexOf(e.target);
+  if(i<ins.length-1)ins[i+1].focus();else $('next').click();
+});
+$('back').onclick=function(){if(st.page>0){st.page--;render();}};
+$('next').onclick=function(){
+  if(st.sending)return;
+  if(st.page===0){
+    var msg=[]; if(!st.code.trim())msg.push('mã nhân viên'); if(!st.area.trim())msg.push('khu vực'); if(!st.region)msg.push('vùng');
+    if(msg.length){$('err').textContent='Vui lòng nhập '+msg.join(', ')+'.';return;}
+    try{localStorage.setItem('ipv_price_user',JSON.stringify({code:st.code.trim(),area:st.area.trim(),region:st.region}));}catch(e){}
+  }
+  if(st.page<PAGES-1){st.page++;render();return;}
+  var any=CFG.products.some(function(p){return st.prices[p.id].w!==''||st.prices[p.id].r!=='';});
+  if(!any){$('err').textContent='Chưa nhập giá sản phẩm nào. Quay lại các trang trước để nhập.';return;}
+  st.sending=true; $('next').disabled=true; $('next').textContent='Đang gửi…'; $('err').textContent='';
+  var fail=function(m){st.sending=false;$('next').disabled=false;$('next').textContent='Gửi lại';
+    $('err').textContent='Chưa gửi được: '+(m||'lỗi mạng')+'. Dữ liệu vẫn còn, bấm "Gửi lại".';};
+  var ctl=window.AbortController?new AbortController():null; var to=setTimeout(function(){if(ctl)ctl.abort();},30000);
+  fetch(API,{method:'POST',body:JSON.stringify({code:st.code.trim(),area:st.area.trim(),region:st.region,prices:st.prices}),signal:ctl?ctl.signal:undefined})
+    .then(function(r){return r.json();})
+    .then(function(res){clearTimeout(to);if(res&&res.ok){st.sending=false;showDone(res);}else fail(res&&res.error);})
+    .catch(function(){clearTimeout(to);fail('lỗi mạng');});
+};
+function showDone(res){
+  $('ttl').textContent='Hoàn tất'; $('stp').textContent='Đã gửi'; $('bar').style.width='100%';
+  $('foot').hidden=true;
+  $('main').innerHTML='<div class="done"><div class="ok">✓</div><h2>Đã gửi. Cảm ơn bạn</h2>'+
+    '<p>'+esc(res.products)+' sản phẩm · '+esc(res.time)+'</p><p style="font-size:13px">Mã phiếu: '+esc(res.id)+'</p>'+
+    '<p style="margin-top:14px">Bấm "Gửi thêm" để khảo sát cửa hàng tiếp theo</p>'+
+    '<button class="btn" id="again" type="button" style="margin-top:14px;border-color:var(--g);color:var(--g)">Gửi thêm</button></div>';
+  $('again').onclick=function(){
+    CFG.products.forEach(function(p){st.prices[p.id]={w:'',r:''};});
+    st.page=0; $('foot').hidden=false; $('next').disabled=false; render();
+  };
+}
+render();
+})();
+</script>
+</body>
+</html>
