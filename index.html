@@ -31,9 +31,9 @@ input:focus{outline:2px solid var(--g);outline-offset:0;border-color:var(--g)}
 .prod{padding:12px 0;border-bottom:1px solid var(--line)}
 .prod:last-child{border-bottom:0}
 .prod .n{font-weight:600;margin-bottom:6px}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pair small{display:block;color:var(--mut);font-size:13px;margin-bottom:3px}
-.pair input{text-align:right;font-variant-numeric:tabular-nums}
+.pair{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pair small{display:block;color:var(--mut);font-size:12px;line-height:1.25;margin-bottom:3px;min-height:30px}
+.pair input{text-align:right;font-variant-numeric:tabular-nums;padding:11px 8px}
 .hint{font-size:13px;color:var(--mut);margin:-4px 0 10px}
 .warn{font-size:13px;color:var(--warn);margin-top:5px;min-height:0}
 .err{font-size:14px;color:var(--err);margin-top:6px}
@@ -73,7 +73,7 @@ var GROUPS = [['Nước giặt','Nước giặt'],['Nước xả','Nước xả'
 var PAGES = 1 + GROUPS.length;
 var st = {page:0, code:'', area:'', region:'', prices:{}, sending:false};
 try{var s=JSON.parse(localStorage.getItem('ipv_price_user')||'{}');st.code=s.code||'';st.area=s.area||'';st.region=s.region||'';}catch(e){}
-CFG.products.forEach(function(p){st.prices[p.id]={w:'',r:''};});
+CFG.products.forEach(function(p){st.prices[p.id]={r:'',w1:'',w2:''};});
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(d){d=String(d).replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d.replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
@@ -99,8 +99,9 @@ function render(){
     CFG.products.filter(function(p){return p.group===g[0];}).forEach(function(p){
       var v=st.prices[p.id];
       h+='<div class="prod"><div class="n">'+esc(p.name)+'</div><div class="pair">'+
-         '<label><small>Giá bán sỉ</small><input inputmode="numeric" data-id="'+p.id+'" data-k="w" value="'+esc(fmt(v.w))+'" placeholder="—" aria-label="'+esc(p.name)+' giá bán sỉ"></label>'+
-         '<label><small>Giá bán lẻ</small><input inputmode="numeric" data-id="'+p.id+'" data-k="r" value="'+esc(fmt(v.r))+'" placeholder="—" aria-label="'+esc(p.name)+' giá bán lẻ"></label>'+
+         [['r','Bán lẻ'],['w1','Bán sỉ<br>11–50 thùng'],['w2','Bán sỉ<br>từ 100 thùng']].map(function(k){
+           return '<label><small>'+k[1]+'</small><input inputmode="numeric" data-id="'+p.id+'" data-k="'+k[0]+'" value="'+esc(fmt(v[k[0]]))+'" placeholder="—" aria-label="'+esc(p.name)+' '+k[1].replace('<br>',' ')+'"></label>';
+         }).join('')+
          '</div><div class="warn" id="w_'+p.id+'"></div></div>';
     });
     h+='<div class="err" id="err"></div>';
@@ -110,9 +111,10 @@ function render(){
   window.scrollTo(0,0);
 }
 function warn(id){
-  var v=st.prices[id], w=num(v.w), r=num(v.r), m=[];
-  if((w!==null&&w<500)||(r!==null&&r<500)) m.push('Giá có vẻ quá thấp: nhập đủ số đồng, VD 35.000');
-  if(w!==null&&r!==null&&r<w) m.push('Giá bán lẻ thấp hơn giá bán sỉ – kiểm tra lại');
+  var v=st.prices[id], r=num(v.r), w1=num(v.w1), w2=num(v.w2), m=[];
+  if([r,w1,w2].some(function(x){return x!==null&&x<500;})) m.push('Giá có vẻ quá thấp: nhập đủ số đồng, VD 35.000');
+  if(r!==null&&((w1!==null&&r<w1)||(w2!==null&&r<w2))) m.push('Giá bán lẻ thấp hơn giá sỉ – kiểm tra lại');
+  if(w1!==null&&w2!==null&&w2>w1) m.push('Giá sỉ từ 100 thùng cao hơn giá sỉ 11–50 thùng – kiểm tra lại');
   var e=$('w_'+id); if(e) e.textContent=m.join(' · ');
 }
 $('main').addEventListener('input',function(e){
@@ -141,7 +143,7 @@ $('next').onclick=function(){
     try{localStorage.setItem('ipv_price_user',JSON.stringify({code:st.code.trim(),area:st.area.trim(),region:st.region}));}catch(e){}
   }
   if(st.page<PAGES-1){st.page++;render();return;}
-  var any=CFG.products.some(function(p){return st.prices[p.id].w!==''||st.prices[p.id].r!=='';});
+  var any=CFG.products.some(function(p){var v=st.prices[p.id];return v.r!==''||v.w1!==''||v.w2!=='';});
   if(!any){$('err').textContent='Chưa nhập giá sản phẩm nào. Quay lại các trang trước để nhập.';return;}
   st.sending=true; $('next').disabled=true; $('next').textContent='Đang gửi…'; $('err').textContent='';
   var fail=function(m){st.sending=false;$('next').disabled=false;$('next').textContent='Gửi lại';
@@ -160,7 +162,7 @@ function showDone(res){
     '<p style="margin-top:14px">Bấm "Gửi thêm" để khảo sát cửa hàng tiếp theo</p>'+
     '<button class="btn" id="again" type="button" style="margin-top:14px;border-color:var(--g);color:var(--g)">Gửi thêm</button></div>';
   $('again').onclick=function(){
-    CFG.products.forEach(function(p){st.prices[p.id]={w:'',r:''};});
+    CFG.products.forEach(function(p){st.prices[p.id]={r:'',w1:'',w2:''};});
     st.page=0; $('foot').hidden=false; $('next').disabled=false; render();
   };
 }
