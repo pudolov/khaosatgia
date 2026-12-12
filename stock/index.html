@@ -49,6 +49,8 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:12px 16px 18p
 .done{text-align:center;padding:36px 10px}
 .done .ok{width:64px;height:64px;border-radius:50%;border:3px solid var(--g);margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--g)}
 .done h2{margin:0 0 6px;font-size:20px}.done p{color:var(--mut);margin:4px 0}
+.note{background:var(--chip);border-left:4px solid var(--g);padding:10px 12px;border-radius:6px;font-size:14px;margin-bottom:16px}.note>b{display:block;margin-bottom:4px}.note ul{margin:0;padding-left:18px}.note li{margin:2px 0}
+.sug button.lk{opacity:.6}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -78,7 +80,7 @@ var ITEMS = [["EXPERT CARE 1100","Nước xả 1100"],["EXPERT CARE 1300","Nư�
 var GROUPS = [["Expert Care (nước xả)",[0,1,2,3,5]],["Expert Wash · Túi thơm · Xịt thơm",[6,7,8,9,13]],["Bleach · Vixol",[10,11,12,14,15,16]]];
 var PAGES = 1 + GROUPS.length;
 var st = {page:0, role:'', code:'', name:'', region:'', month:'', dist:'', note:'', qty:[], sending:false, zeroOk:false};
-var DIST = [];
+var DIST = [], DONE = [];
 try{var a=JSON.parse(localStorage.getItem('ipv_price_user2')||'{}');st.role=a.role||'';st.code=a.code||'';st.name=a.name||'';}catch(e){}
 try{var b=JSON.parse(localStorage.getItem('ipv_stock_user')||'{}');['role','code','name','region'].forEach(function(k){if(b[k])st[k]=b[k];});}catch(e){}
 function resetQty(){st.qty=ITEMS.map(function(){return '';});st.note='';st.dist='';st.zeroOk=false;}
@@ -90,15 +92,19 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&am
 function fmt(d){d=String(d).replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d.replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 function norm(s){return String(s||'').normalize('NFD').replace(new RegExp('[' + String.fromCharCode(0x300) + '-' + String.fromCharCode(0x36f) + ']', 'g'),'').toLowerCase().replace(/đ/g,'d').replace(/\s+/g,' ').trim();}
 function total(){return st.qty.reduce(function(a,v){return a+(v===''?0:Number(v));},0);}
-try{fetch(API+'?a=stockdist').then(function(r){return r.json();}).then(function(j){if(j&&j.list){DIST=j.list;if(st.page===0)sug();}}).catch(function(){});}catch(e){}
+try{fetch(API+'?a=stockdist').then(function(r){return r.json();}).then(function(j){if(j&&j.list){DIST=j.list;DONE=j.done||[];if(st.page===0)sug();}}).catch(function(){});}catch(e){}
 
+function lockOf(){var q=norm(st.dist);if(!q)return null;for(var i=0;i<DONE.length;i++){var x=DONE[i];if(x[0]===st.month&&x[1]===st.region&&x[2]===q&&norm(x[3])!==norm(st.code))return x;}return null;}
+function isDone(n){var q=norm(n);return DONE.some(function(x){return x[0]===st.month&&x[1]===st.region&&x[2]===q;});}
 function sug(){
   var box=$('sug'), hint=$('dhint'); if(!box)return;
   var q=norm(st.dist), list=DIST.filter(function(d){return !st.region||d[0]===st.region;});
   var exact=list.some(function(d){return norm(d[1])===q;});
   var m=q?list.filter(function(d){return norm(d[1]).indexOf(q)>=0&&norm(d[1])!==q;}):list;
-  box.innerHTML=m.slice(0,q?8:30).map(function(d){return '<button type="button" data-d="'+esc(d[1])+'">'+esc(d[1])+'</button>';}).join('');
-  hint.textContent = !st.region ? 'Chọn vùng để xem danh sách NPP.' : (q&&!exact&&DIST.length ? 'NPP mới? Kiểm tra lại chính tả nếu NPP đã có trong danh sách.' : (q?'':'Chạm để chọn, hoặc gõ tên NPP.'));
+  box.innerHTML=m.slice(0,q?8:30).map(function(d){var k=isDone(d[1]);return '<button type="button"'+(k?' class="lk"':'')+' data-d="'+esc(d[1])+'">'+(k?'✓ ':'')+esc(d[1])+'</button>';}).join('');
+  hint.textContent = !st.region ? 'Chọn vùng để xem danh sách NPP.' : (q&&!exact&&DIST.length ? 'NPP mới? Kiểm tra lại chính tả nếu NPP đã có trong danh sách.' : (q?'':'Chạm để chọn, hoặc gõ tên NPP. ✓ = đã nhập tháng này.'));
+  var L=lockOf(); hint.style.color=L?'var(--err)':'';
+  if(L) hint.textContent='⛔ NPP này đã được nhập tháng '+st.month+' bởi '+(L[4]||'báo cáo cũ')+(L[3]?' ('+L[3]+')':'')+'. Không cần nhập lại.';
 }
 function render(){
   $('back').hidden = st.page===0;
@@ -108,6 +114,7 @@ function render(){
   var h='';
   if(st.page===0){
     $('ttl').textContent='Thông tin';
+    h+='<div class="note"><b>⚠ Lưu ý</b><ul><li>Mỗi NPP chỉ cần <b>1 người</b> nhập tồn kho mỗi tháng (ASM, SUP hoặc Sales rep đều được).</li><li>Khi NPP đã được nhập, hệ thống sẽ <b>khóa</b>: người khác không nhập được NPP đó nữa. Nếu nhập sai, chỉ người đã nhập mới gửi lại để sửa được.</li><li>Gõ tên NPP <b>đúng tên đã đăng ký với công ty</b>, nên chọn từ danh sách gợi ý.</li></ul></div>';
     h+='<div class="q"><span class="t">1. Chức vụ *</span><div class="opts three" id="roles">'+ROLES.map(function(r){return '<button type="button" data-role="'+esc(r)+'" aria-pressed="'+(st.role===r)+'">'+esc(r)+'</button>';}).join('')+'</div></div>';
     h+='<div class="q"><label class="t" for="code">2. Mã bán hàng *</label><input type="text" id="code" autocomplete="off" placeholder="VD: 8VB / ASM Hanoi" value="'+esc(st.code)+'"></div>';
     h+='<div class="q"><label class="t" for="name">3. Tên người nhập *</label><input type="text" id="name" autocomplete="name" placeholder="Nguyễn Văn A" value="'+esc(st.name)+'"></div>';
@@ -132,14 +139,14 @@ function render(){
 function showTot(){var e=$('tot');if(e)e.textContent=st.dist+' · '+st.month+' · Tổng: '+fmt(total())+' thùng';}
 $('main').addEventListener('input',function(e){
   var t=e.target;
-  if(t.id==='code'){st.code=t.value;return;}
+  if(t.id==='code'){st.code=t.value;sug();return;}
   if(t.id==='name'){st.name=t.value;return;}
   if(t.id==='dist'){st.dist=t.value;sug();return;}
   if(t.id==='note'){st.note=t.value;return;}
   if(t.dataset.i){var f=fmt(t.value);t.value=f;st.qty[+t.dataset.i]=f.replace(/\./g,'');st.zeroOk=false;showTot();
     var w=$('warn');if(w)w.textContent=Number(st.qty[+t.dataset.i])>5000?'Số lượng lớn – kiểm tra lại (đơn vị là thùng).':'';}
 });
-$('main').addEventListener('change',function(e){if(e.target.id==='month')st.month=e.target.value;});
+$('main').addEventListener('change',function(e){if(e.target.id==='month'){st.month=e.target.value;sug();}});
 $('main').addEventListener('click',function(e){
   var rb=e.target.closest('button[data-role]');
   if(rb){st.role=rb.dataset.role;[].forEach.call(document.querySelectorAll('#roles button'),function(x){x.setAttribute('aria-pressed',x===rb);});$('err').textContent='';return;}
@@ -160,6 +167,7 @@ $('next').onclick=function(){
     st.dist=st.dist.replace(/\s+/g,' ').trim();
     var msg=[]; if(!st.role)msg.push('chức vụ'); if(!st.code.trim())msg.push('mã bán hàng'); if(!st.name.trim())msg.push('tên'); if(!st.region)msg.push('vùng'); if(!st.dist)msg.push('tên NPP');
     if(msg.length){$('err').textContent='Vui lòng nhập '+msg.join(', ')+'.';return;}
+    var L=lockOf(); if(L){$('err').textContent='NPP này đã được nhập tháng '+st.month+' bởi '+(L[4]||'báo cáo cũ')+(L[3]?' ('+L[3]+')':'')+'. Mỗi NPP chỉ 1 người nhập.';return;}
     try{localStorage.setItem('ipv_stock_user',JSON.stringify({role:st.role,code:st.code.trim(),name:st.name.trim(),region:st.region}));}catch(e){}
   }
   if(st.page<PAGES-1){st.page++;render();return;}
@@ -173,11 +181,12 @@ $('next').onclick=function(){
     .catch(function(){clearTimeout(to);fail('lỗi mạng');});
 };
 function done(res){
+  DONE.push([st.month,st.region,norm(st.dist),st.code.trim(),st.name.trim()]);
   if(!DIST.some(function(d){return d[0]===st.region&&norm(d[1])===norm(st.dist);}))DIST.push([st.region,st.dist]);
   $('ttl').textContent='Hoàn tất'; $('stp').textContent='Đã gửi'; $('bar').style.width='100%'; $('foot').hidden=true;
   $('main').innerHTML='<div class="done"><div class="ok">✓</div><h2>Đã gửi. Cảm ơn bạn</h2>'+
     '<p><b>'+esc(st.dist)+'</b> · '+esc(st.month)+'</p><p>Tổng '+esc(fmt(res.total)||'0')+' thùng · '+esc(res.time)+'</p>'+
-    (res.replaced?'<p style="color:var(--warn)">Phiếu này thay thế phiếu trước của NPP này trong tháng.</p>':'')+
+    (res.replaced?'<p style="color:var(--warn)">Đã cập nhật phiếu trước của bạn cho NPP này.</p>':'')+
     '<p style="font-size:13px">Mã phiếu: '+esc(res.id)+'</p>'+
     '<button class="btn" id="again" type="button" style="margin-top:16px;border-color:var(--g);color:var(--g)">Nhập NPP khác</button></div>';
   $('again').onclick=function(){resetQty();st.page=0;$('foot').hidden=false;$('next').disabled=false;render();};
