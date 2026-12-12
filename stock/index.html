@@ -114,13 +114,13 @@ function render(){
   var h='';
   if(st.page===0){
     $('ttl').textContent='Thông tin';
-    h+='<div class="note"><b>⚠ Lưu ý</b><ul><li>Mỗi NPP chỉ cần <b>1 người</b> nhập tồn kho mỗi tháng (ASM, SUP hoặc Sales rep đều được).</li><li>Khi NPP đã được nhập, hệ thống sẽ <b>khóa</b>: người khác không nhập được NPP đó nữa. Nếu nhập sai, chỉ người đã nhập mới gửi lại để sửa được.</li><li>Gõ tên NPP <b>đúng tên đã đăng ký với công ty</b>, nên chọn từ danh sách gợi ý.</li></ul></div>';
+    h+='<div class="note"><b>⚠ Lưu ý</b><ul><li>Mỗi NPP chỉ cần <b>1 người</b> nhập tồn kho mỗi tháng (ASM, SUP hoặc Sales rep đều được).</li><li>Khi NPP đã được nhập, hệ thống sẽ <b>khóa</b>: người khác không nhập được NPP đó nữa. Nếu nhập sai, chỉ người đã nhập mới gửi lại để sửa được.</li><li>Gõ tên NPP <b>đúng tên đã đăng ký với công ty</b>, nên chọn từ danh sách gợi ý. Chỉ gõ tên khách hàng, <b>không cần thêm chữ “NPP”</b> phía trước (VD: gõ “Hai An”, không gõ “NPP Hai An”).</li></ul></div>';
     h+='<div class="q"><span class="t">1. Chức vụ *</span><div class="opts three" id="roles">'+ROLES.map(function(r){return '<button type="button" data-role="'+esc(r)+'" aria-pressed="'+(st.role===r)+'">'+esc(r)+'</button>';}).join('')+'</div></div>';
     h+='<div class="q"><label class="t" for="code">2. Mã bán hàng *</label><input type="text" id="code" autocomplete="off" placeholder="VD: 8VB / ASM Hanoi" value="'+esc(st.code)+'"></div>';
     h+='<div class="q"><label class="t" for="name">3. Tên người nhập *</label><input type="text" id="name" autocomplete="name" placeholder="Nguyễn Văn A" value="'+esc(st.name)+'"></div>';
     h+='<div class="q"><label class="t" for="month">4. Tồn kho cuối tháng *</label><select id="month">'+MONTHS.map(function(m){return '<option value="'+m[0]+'"'+(st.month===m[0]?' selected':'')+'>'+m[1]+'</option>';}).join('')+'</select></div>';
     h+='<div class="q"><span class="t">5. Vùng *</span><div class="opts" id="regs">'+REGIONS.map(function(r){return '<button type="button" data-r="'+esc(r)+'" aria-pressed="'+(st.region===r)+'">'+esc(r)+'</button>';}).join('')+'</div></div>';
-    h+='<div class="q"><label class="t" for="dist">6. Tên nhà phân phối (NPP) *</label><input type="text" id="dist" autocomplete="off" placeholder="Gõ tên NPP" value="'+esc(st.dist)+'"><div class="small" id="dhint"></div><div class="sug" id="sug"></div></div>';
+    h+='<div class="q"><label class="t" for="dist">6. Tên nhà phân phối (NPP) *</label><input type="text" id="dist" autocomplete="off" placeholder="VD: Hai An (không cần chữ NPP)" value="'+esc(st.dist)+'"><div class="small" id="dhint"></div><div class="sug" id="sug"></div></div>';
     h+='<div class="err" id="err"></div>';
   } else {
     var g=GROUPS[st.page-1];
@@ -164,7 +164,7 @@ $('back').onclick=function(){if(st.page>0){st.page--;render();}};
 $('next').onclick=function(){
   if(st.sending)return;
   if(st.page===0){
-    st.dist=st.dist.replace(/\s+/g,' ').trim();
+    st.dist=st.dist.replace(/\s+/g,' ').trim().replace(/^(npp|nhà phân phối)[\s.:-]+/i,'').trim();
     var msg=[]; if(!st.role)msg.push('chức vụ'); if(!st.code.trim())msg.push('mã bán hàng'); if(!st.name.trim())msg.push('tên'); if(!st.region)msg.push('vùng'); if(!st.dist)msg.push('tên NPP');
     if(msg.length){$('err').textContent='Vui lòng nhập '+msg.join(', ')+'.';return;}
     var L=lockOf(); if(L){$('err').textContent='NPP này đã được nhập tháng '+st.month+' bởi '+(L[4]||'báo cáo cũ')+(L[3]?' ('+L[3]+')':'')+'. Mỗi NPP chỉ 1 người nhập.';return;}
